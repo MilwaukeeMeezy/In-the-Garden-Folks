@@ -16,6 +16,7 @@ Last reviewed December 6, 2026. The app is one web page on GitHub Pages; account
 9. **Two-step sign-in everywhere.** Turn on two-factor sign-in for GitHub, Supabase, Twilio, your domain registrar and the email account they all send to.
 10. **Never share these.** The Supabase `service_role` key and the Twilio Auth Token never go in the app, a chat, an email or GitHub. If one ever leaks, rotate it in that service right away.
 11. **Backups.** Supabase backs up paid projects daily. On the free plan, download a copy now and then (Database → Backups, or Table Editor → Export).
+12. **Closing accounts.** Run `supabase-close-account.sql` once, then deploy the `close-account` function (Edge Functions → Deploy a new function → Via editor, name it `close-account`, paste `supabase/functions/close-account/index.ts`). In Edge Functions → Secrets, check that `RESEND_API_KEY` is there, and add `GOODBYE_FROM` with the same sender your welcome email uses.
 
 ## What the app does
 
@@ -23,6 +24,7 @@ Last reviewed December 6, 2026. The app is one web page on GitHub Pages; account
 - **Growing Circles:** members see the members of their own circles only (everyone sees how many members a circle has). Only the circle's creator or the admin can hide or un-flag a post. Members can't make themselves leaders.
 - **Neighbor Exchange:** a neighborhood's posts, photos and replies are visible only to its members. A ZIP code search shows signed-in people the neighborhood names and post titles there, never names, details or photos. Private messages can be read only by the two neighbors, and by the admin only after one of them reports it. Only a member can claim an offer, only for themselves. Each person can post at most 30 times and send 150 replies and 150 messages a day. The same neighborhood name can't be made twice in one ZIP code.
 - **Supplies on hand:** the customer and the consultant can both add and change supplies for that garden; the customer can't change any other kind of entry the consultant made. Remembered barcodes hold only the barcode, product name, type and size, never who scanned it in a way other customers can see. Barcodes are read on the device and the camera runs only after a warning.
+- **Closing an account** runs in the `close-account` Supabase function. It checks who is asking (the person, or the admin for a client, never the admin account itself), emails the zip first, and deletes nothing if the email fails. Its service role key stays inside Supabase. Zips wait in the private `goodbye` bucket (own folder or admin only, zip files up to 50 MB) and are deleted right after sending, or after 7 days when a download link was sent instead. Afterward only a first name and the date are kept.
 - **Invite links** use long random codes and stop working after 60 days if nobody claims them.
 - **The public interest form** accepts at most 20 sign-ups every 10 minutes and limits the length of every field.
 - **Size limits** stop any one account from filling the database, and photo storage takes only images up to 10 MB.
