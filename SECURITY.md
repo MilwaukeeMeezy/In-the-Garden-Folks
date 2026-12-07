@@ -1,13 +1,11 @@
 # Security checklist
 
-Last reviewed November 7, 2026. The app is one web page on GitHub Pages; accounts, synced gardens, messages, Growing Circles and saved reports live in Supabase. Every table is protected by row-level security, so the database itself decides who can read or change each row, even if someone skips the app.
+Last reviewed December 6, 2026. The app is one web page on GitHub Pages; accounts, synced gardens, messages, Growing Circles and saved reports live in Supabase. Every table is protected by row-level security, so the database itself decides who can read or change each row, even if someone skips the app.
 
 ## Do these once (only you can)
 
-1. **Run the security update.** In Supabase, open SQL Editor, choose New query, paste everything from `security-update.sql`, and press Run. The last result lists each table; every row should say `true`. It is safe to run again.
-   Then do the same with `circles-update.sql` (Neighbor Exchange: neighborhoods, replies, claims, private messages and post photos), and then `supplies-update.sql` (shared supplies and remembered barcodes).
-   Then run `storage-limits.sql`: photo storage refuses anything that isn't a photo or is over 10 MB.
-   Now and then, run `security-check.sql`. It changes nothing; it lists any table without row-level security, any public or unlimited storage bucket, and any rule that lets signed-out visitors change data (only the interest form should appear). "No problems found" means every check passed.
+1. **Check the database rules.** In Supabase, open SQL Editor, choose New query, paste everything from `security-check.sql`, and press Run. It changes nothing; it lists any table without row-level security, any public or unlimited storage bucket, and any rule that lets signed-out visitors change data. "No problems found" means every check passed. Run it again after any SQL change.
+   The rules themselves come from the `supabase-*.sql` files in this repo (start with `supabase-setup.sql`). Each is safe to run again.
 2. **Delete old copies of the app from GitHub.** Files like `60.html` through `109.html` are full older versions of the app, and anyone can open them at thegardenfolks.com. They share the sign-in with the real app, so a bug fixed in `index.html` stays open in every old copy. Keep only `index.html` (and at most one test copy you delete after testing). Fastest way: on the repository page press the `.` key to open the web editor, select the old files, delete them, and commit.
 3. **Turn on email confirmation.** Authentication → Sign In / Providers → Email: keep "Confirm email" on.
 4. **Lock the sign-in addresses.** Authentication → URL Configuration: set Site URL to `https://thegardenfolks.com` and list only your own addresses under Redirect URLs.
